@@ -1,0 +1,35 @@
+name: VPS AnyDesk Temporária
+on: workflow_dispatch
+
+jobs:
+  start-vps-anydesk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Atualizar pacotes
+        run: sudo apt update
+
+      - name: Instalar XFCE e utilitários
+        run: |
+          sudo apt install -y xfce4 xfce4-goodies
+          sudo apt install -y dbus-x11 x11-xserver-utils
+
+      - name: Baixar e instalar AnyDesk
+        run: |
+          wget https://download.anydesk.com/linux/anydesk_6.3.2-1_amd64.deb
+          sudo dpkg -i anydesk_6.3.2-1_amd64.deb || sudo apt -f install -y
+
+      - name: Iniciar serviço AnyDesk
+        run: |
+          sudo systemctl enable anydesk --now
+          sleep 10
+          echo "=============================="
+          echo "📌 Seu AnyDesk ID:"
+          anydesk --get-id
+          echo "=============================="
+          echo "⚠️ Anote esse ID e use no celular para conectar"
+          echo "Senha padrão: 123456"
+
+      - name: Configurar senha de acesso
+        run: |
+          echo -e "[security]\npassword=123456" | sudo tee /etc/anydesk/system.conf
+          sudo systemctl restart anydesk
